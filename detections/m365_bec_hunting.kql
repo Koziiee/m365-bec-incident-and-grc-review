@@ -1,0 +1,33 @@
+// ============================================================================
+// SilverMesa Hospitality Group — M365 / Entra ID BEC Detection & Hunting (KQL)
+// Author: Angelo J. Ramirez
+// ============================================================================
+
+// Detection 1: High-Risk / Unmanaged Sign-In Followed by MFA Registration or OAuth Consent (Within 30m)
+let RiskySignIns = SigninLogs
+| where TimeGenerated > ago(24h)
+| where ResultType == "0"
+| where RiskLevelDuringSignIn in ("medium", "high") or DeviceDetail.isManaged == false
+| project SignInTime = TimeGenerated, UserPrincipalName, IPAddress, Location, RiskLevelDuringSignIn;
+
+let PersistenceEvents = AuditLogs
+| where TimeGenerated > ago(24h)
+| where OperationName in ("User registered security info", "Consent to application")
+| extend InitiatedByUser = tostring(InitiatedBy.user.userPrincipalName)
+| extend TargetApp = tostring(TargetResources[0].displayName)
+| project AuditTime = TimeGenerated, OperationName, InitiatedByUser, TargetApp, AdditionalDetails;
+
+RiskySignIns
+| join kind=inner PersistenceEvents on $left.UserPrincipalName == $right.InitiatedByUser
+| where AuditTime between (SignInTime .. (SignInTime + 30m))
+| project SignInTime, AuditTime, UserPrincipalName, IPAddress, Location, OperationName, TargetApp;
+
+// ----------------------------------------------------------------------------
+// Detection 2: Suspicious BEC Inbox Rule Targeting Financial Keywords & Hiding Mail
+OfficeActivity
+| where TimeGenerated > ago(24h)
+| where Operation in ("New-InboxRule", "Set-InboxRule")
+| extend Params = tolower(tostring(Parameters))
+| where Params has_any ("invoice", "wire", "ach", "payment", "bank")
+| where Params has_any ("rss feeds", "deleted items", "junk email", "markasread")
+| project TimeGenerated, UserId, ClientIP, Operation, Parameters;

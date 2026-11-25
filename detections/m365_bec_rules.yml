@@ -1,0 +1,42 @@
+title: Suspicious M365 BEC Inbox Hiding Rule Targeting Financial Keywords
+id: 6d4a2b8e-91c3-4e7a-a821-3f9b5e11c402
+status: experimental
+description: >
+  Detects creation or modification of Microsoft 365 Exchange inbox rules that
+  match financial keywords (invoice, wire, ACH, payment, bank) and automatically
+  hide messages by marking them as read or moving them to low-visibility folders
+  such as RSS Feeds or Deleted Items.
+author: Angelo J. Ramirez
+date: 2026-11-25
+references:
+  - https://attack.mitre.org/techniques/T1564/008/
+logsource:
+  product: m365
+  service: exchange
+detection:
+  selection_operation:
+    Operation:
+      - New-InboxRule
+      - Set-InboxRule
+  selection_financial_keywords:
+    Parameters|contains:
+      - 'invoice'
+      - 'wire'
+      - 'ACH'
+      - 'payment'
+      - 'bank'
+  selection_evasion_action:
+    Parameters|contains:
+      - 'RSS Feeds'
+      - 'Deleted Items'
+      - 'MarkAsRead=True'
+      - 'DeleteMessage=True'
+  condition: selection_operation and selection_financial_keywords and selection_evasion_action
+falsepositives:
+  - Legitimate user-created sorting rules for personal receipts or newsletters (verify folder name and whether MarkAsRead is enabled)
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1564.008
+  - attack.impact
+  - attack.t1657
