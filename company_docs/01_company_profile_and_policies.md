@@ -1,4 +1,4 @@
-# SilverMesa Hospitality Group — Company Profile & Existing Security Policies
+# SilverMesa Hospitality Group: Company Profile & Existing Policies
 
 ## Organization Overview
 * **Name:** SilverMesa Hospitality Group (Fictional Case Study Organization)
@@ -8,19 +8,19 @@
 
 ---
 
-## Current Security Policies (Deliberate Real-World Gaps Included)
+## Current Security Policies (Legacy Baseline)
 
 ### 1. Access Control & Authentication Policy (POL-AC-01, Last Updated: Jan 2024)
-* **Section 3.1 (MFA):** *"All SilverMesa employees shall have Multi-Factor Authentication (MFA) enabled on their Microsoft 365 account."*
-* **What's Missing / Reality on the Ground:**
-  * Does **not** require phishing-resistant MFA (FIDO2/Passkeys) or number matching for Finance/Executive/Admin roles.
-  * Does **not** restrict **where or how** a user can register a *new* MFA device (any active session from any unmanaged IP can register a new Authenticator app).
-  * Conditional Access does **not** require corporate-managed/compliant devices or block high-risk sign-ins / impossible travel / foreign VPS IPs.
-  * **User OAuth App Consent** is left enabled by default — any user can grant third-party unverified apps `Mail.ReadWrite` and `offline_access` permissions without IT approval.
+* **Section 3.1 (MFA):** "All SilverMesa employees shall have Multi-Factor Authentication (MFA) enabled on their Microsoft 365 account."
+* **Observed Gaps:**
+  * Does not require phishing-resistant MFA (FIDO2/Passkeys) or number matching for Finance, Executive, or Admin accounts.
+  * Does not restrict where or how a user can register a new MFA device (any active session from an unmanaged IP can enroll a new Authenticator app).
+  * Conditional Access does not require corporate-managed/compliant devices or block high-risk foreign VPS sign-ins.
+  * User OAuth app consent is left enabled by default, allowing standard users to grant unverified third-party apps `Mail.ReadWrite` and `offline_access` permissions without IT approval.
 
 ### 2. Vendor & AI Tool Onboarding Policy (POL-TPRM-02, Last Updated: Mar 2023)
-* **Section 2.1 (Software Procurement):** *"New cloud software costing over \$25,000/year requires IT Manager approval prior to purchase."*
-* **What's Missing / Reality on the Ground:**
-  * No policy covering **free/low-cost SaaS trials (< \$25k)** or **AI tools** requesting Microsoft 365 Graph API / inbox read-write access.
-  * No mandatory pre-onboarding security questionnaire, SOC 2 verification, or AI data-training restriction ("do not train models on company emails/financial data").
-  * No formal **Risk Acceptance Exception** workflow requiring executive sign-off when business leaders push to bypass review.
+* **Section 2.1 (Software Procurement):** "New cloud software costing over $25,000/year requires IT Manager approval prior to purchase."
+* **Observed Gaps:**
+  * No policy covering free or lower-cost SaaS trials (under 25k/yr) or AI tools requesting Microsoft 365 Graph API / inbox read-write access.
+  * No mandatory pre-onboarding security questionnaire, SOC 2 verification, or AI data-training opt-out requirement.
+  * No formal Risk Acceptance exception process requiring executive sign-off when leadership wants to bypass review.

@@ -1,44 +1,42 @@
 # Cloud Identity BEC Investigation & Post-Incident GRC Review
-**One Incident, Two Hats — Blue Team (SOC & Detection) + GRC (NIST CSF 2.0 & AI Vendor Risk)**
 
-> **Author:** Angelo J. Ramirez — B.S. Cybersecurity & Information Assurance (WGU) | CompTIA CySA+, PenTest+, Security+, Network+, A+ | ITIL 4 Foundation
+**Author:** Angelo J. Ramirez  
+**Credentials:** B.S. Cybersecurity & Information Assurance (WGU) | CompTIA CySA+, PenTest+, Security+, Network+, A+ | ITIL 4 Foundation | LPI Linux Essentials
 
-## Project Overview
-This original, end-to-end portfolio case study connects **Security Operations (Blue Team)** and **Governance, Risk & Compliance (GRC)** through a single realistic cloud incident at a fictional 420-person Las Vegas hospitality company (*SilverMesa Hospitality Group*).
+## Overview
+This project is an end-to-end case study simulating a Microsoft 365 Business Email Compromise (BEC) incident at a fictional 420-person Las Vegas hospitality company (SilverMesa Hospitality Group), followed by the post-incident GRC and vendor risk review.
 
-Rather than treating SOC triage and GRC governance as disconnected silos, this project walks through the full defensive lifecycle:
+I built this to practice both sides of a real security incident: investigating raw cloud logs from the command line as a SOC analyst, and then switching to a GRC mindset to fix the policy gaps and evaluate a risky third-party AI tool request from leadership.
 
-### Part 1 — Blue Team / SOC Investigation & Detection Engineering
+## Part 1: SOC Investigation & Detection
 * **Report:** [`docs/part1_soc_investigation_report.md`](docs/part1_soc_investigation_report.md)
-* **Hands-On CLI Log Triage (`jq`):** Analyzed 106 raw JSONL telemetry events across **Microsoft Entra Sign-In Logs**, **Entra Audit Logs**, and **Exchange Online Audit Logs**, filtering out normal baseline traffic, verifying a benign traveling-executive red herring (`managed=true`), and isolating unsuccessful external password-spray noise.
-* **Full Kill Chain Reconstruction (MITRE ATT&CK):** Traced an Adversary-in-the-Middle (AitM) session token hijack (`T1539`) → rogue MFA authenticator registration (`T1098.005`) → illicit OAuth consent (`Mail.ReadWrite` + `offline_access`, `T1528`) → hidden `"."` Outlook inbox rule (`T1564.008`) → **\$84,500** vendor wire-fraud attempt (`T1657`) and Sent Items `HardDelete` (`T1070`).
-* **Detection Engineering:** Authored **Microsoft Sentinel KQL** hunting/detection queries ([`detections/m365_bec_hunting.kql`](detections/m365_bec_hunting.kql)) and a vendor-neutral **Sigma** rule ([`detections/m365_bec_rules.yml`](detections/m365_bec_rules.yml)).
+* **Log Triage:** Filtered 106 JSONL events across Microsoft Entra Sign-In Logs, Entra Audit Logs, and Exchange Online Audit Logs using `jq`. Separated baseline corporate traffic, a benign traveling-executive login (`isManagedDevice=true`), and failed external password-spray traffic from the actual compromise.
+* **Attack Chain (MITRE ATT&CK):** Traced an AitM session token hijack (`T1539`) to a rogue Microsoft Authenticator registration (`T1098.005`), illicit OAuth app consent with `Mail.ReadWrite` and `offline_access` (`T1528`), a hidden `"."` Outlook inbox rule (`T1564.008`), an attempted $84,500 vendor wire diversion (`T1657`), and a Sent Items hard delete (`T1070`).
+* **Detection Logic:** Mapped the observed indicators into Microsoft Sentinel KQL queries ([`detections/m365_bec_hunting.kql`](detections/m365_bec_hunting.kql)) and a Sigma rule ([`detections/m365_bec_rules.yml`](detections/m365_bec_rules.yml)).
 
-### Part 2 — Post-Incident GRC & Third-Party AI Risk Review
+## Part 2: GRC & Third-Party AI Vendor Review
 * **Report:** [`docs/part2_grc_assessment_report.md`](docs/part2_grc_assessment_report.md)
-* **NIST CSF 2.0 Control Gap Assessment:** Audited legacy access and procurement policies (`POL-AC-01`, `POL-TPRM-02`) against `PR.AA-03`, `PR.AA-05`, `DE.CM-03`, and `GV.SC-04`.
-* **Corporate Risk Register (NIST SP 800-30):** Scored inherent likelihood, impact, recommended risk treatments, and risk ownership across identity, OAuth, and third-party AI risks.
-* **Executive Risk Memo (`MailSpark AI`):** Delivered a business-enabling risk evaluation for an urgent VP of Sales request to onboard an unvetted seed-stage AI email assistant (bypassing a \$25k cost threshold, lacking SOC 2/pen test, requesting `Mail.ReadWrite` + `offline_access`, and including default AI training clauses) with structured executive options including formal Risk Acceptance sign-off.
-
----
+* **Control Gap Assessment:** Reviewed SilverMesa's legacy access control and procurement policies (`POL-AC-01`, `POL-TPRM-02`) against NIST CSF 2.0 subcategories (`PR.AA-03`, `PR.AA-05`, `DE.CM-03`, `GV.SC-04`).
+* **Risk Register:** Documented and rated inherent risk, recommended treatments, and risk ownership using NIST SP 800-30 qualitative scoring.
+* **Executive Risk Memo:** Evaluated an urgent VP of Sales request to deploy an unvetted startup AI email assistant (`MailSpark AI`) with tenant-wide mailbox read/write access, no SOC 2 or penetration test, and default AI model-training clauses. Outlined practical executive options including scoped piloting, contractual risk transfer, and formal Risk Acceptance sign-off.
 
 ## Repository Structure
 ```text
 m365-bec-incident-and-grc-review/
 ├── README.md
 ├── scripts/
-│   └── generate_telemetry.py              # Reproducible JSONL telemetry generator
+│   └── generate_telemetry.py              # Script to reproduce the JSONL dataset
 ├── data/
-│   ├── entra_signin_logs.jsonl            # 94 Entra ID sign-in events (baseline + noise + BEC)
-│   ├── entra_audit_logs.jsonl             # Directory & persistence audit logs
-│   └── exchange_audit_logs.jsonl          # Mailbox rules, access, and wire fraud telemetry
+│   ├── entra_signin_logs.jsonl            # 94 Entra ID sign-in events (baseline, noise, BEC)
+│   ├── entra_audit_logs.jsonl             # Directory and persistence audit events
+│   └── exchange_audit_logs.jsonl          # Mailbox rules, reads, sent wire email, deletion
 ├── company_docs/
-│   ├── 01_company_profile_and_policies.md # Fictional company context & legacy policies
-│   └── 02_vendor_ai_request_email.md      # Incoming VP of Sales AI vendor request
+│   ├── 01_company_profile_and_policies.md # Fictional company context and legacy policies
+│   └── 02_vendor_ai_request_email.md      # VP of Sales AI tool request email
 ├── detections/
-│   ├── m365_bec_hunting.kql               # Microsoft Sentinel KQL detection queries
-│   └── m365_bec_rules.yml                 # Sigma YAML detection rule
+│   ├── m365_bec_hunting.kql               # Microsoft Sentinel KQL queries
+│   └── m365_bec_rules.yml                 # Sigma detection rule
 └── docs/
-    ├── part1_soc_investigation_report.md  # Completed SOC investigation & containment report
-    └── part2_grc_assessment_report.md     # Completed NIST CSF 2.0, Risk Register & AI Memo
+    ├── part1_soc_investigation_report.md  # SOC investigation and containment report
+    └── part2_grc_assessment_report.md     # NIST CSF 2.0 gap analysis, risk register, and AI memo
 ```
