@@ -40,3 +40,6 @@ m365-bec-incident-and-grc-review/
     ├── part1_soc_investigation_report.md  # SOC investigation and containment report
     └── part2_grc_assessment_report.md     # NIST CSF 2.0 gap analysis, risk register, and AI memo
 ```
+
+## Methodology & AI-Assisted Workflow
+Because security operations and GRC teams increasingly use AI in day-to-day work, I intentionally built this project using an AI-assisted workflow while keeping human analysis and verification at the center. To practice against realistic cloud telemetry without access to a production enterprise tenant, I used AI to generate the fictional company profile, legacy policies, and the Python script that produced the noisy M365 logs, as well as to assist with query syntax lookup and report structuring. All log triage, signal-vs-noise filtering, attack chain diagnosis, containment planning, and GRC/vendor risk decisions were performed and owned by me.
