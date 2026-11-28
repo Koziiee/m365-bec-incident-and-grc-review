@@ -39,7 +39,7 @@ After investigating the November 17 BEC incident (see [Part 1 SOC Investigation 
 **Subject:** Risk Review on MailSpark AI Rollout Request (Decision Required)
 
 ### Summary
-Security & GRC cannot approve the Monday rollout of MailSpark AI across Sales and Finance under its current permissions and terms. Even though the $9,600 annual subscription falls under our legacy $25,000 procurement review threshold, the access level requested carries significant operational and financial risk, especially two weeks after an $84,500 Finance BEC attempt.
+Security & GRC cannot approve the Monday rollout of MailSpark AI across Sales and Finance under its current permissions and terms. Even though the $9,600 annual subscription falls under our legacy 25k procurement review threshold, the access level requested carries significant operational and financial risk, especially two weeks after an 84.5k Finance BEC attempt.
 
 ### Key Concerns
 1. **Supply-Chain Persistence Risk (`Mail.ReadWrite` + `offline_access`):**  
